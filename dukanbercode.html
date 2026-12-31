@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>সৌখিন শপস্ - প্রিমিয়াম স্টিকার (Lite)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style id="dynamicPageStyle">
+  @page {
+    size: 38mm 25mm;
+    margin: 0;
+  }
+</style>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #eef1f5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 18px 14px 36px;
+    font-family: 'Hind Siliguri', sans-serif;
+  }
+  .panel, .list-card {
+    background: #ffffff;
+    padding: 14px 16px;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 760px;
+    width: 100%;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  .field { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: #1e293b; }
+  .panel input[type="text"], .panel input[type="number"], .search-bar input[type="text"] {
+    padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 13px; outline: none;
+  }
+  .panel input[type="text"] { width: 128px; }
+  .panel input[type="number"] { width: 60px; text-align: center; }
+  .panel input[type="range"] { width: 96px; cursor: pointer; accent-color: #000000; }
+  .search-bar { display: flex; gap: 8px; align-items: center; width: 100%; }
+  .search-bar input[type="text"] { flex: 1; min-width: 160px; }
+  .file-label {
+    padding: 6px 11px; border: 1px dashed #64748b; border-radius: 6px; font-size: 12.5px;
+    font-weight: 600; cursor: pointer; background: #f8fafc; color: #0f172a;
+  }
+  #logoFile, #productPhotoFile, #scanImageFile, #importJsonFile, #importCsvFile { display: none; }
+  .photo-preview-box {
+    display: flex; align-items: center; gap: 8px; font-size: 12px; color: #334155;
+    background: #f8fafc; border: 1px solid #e2e8f0; padding: 4px 8px; border-radius: 6px;
+  }
+  .photo-preview-box img { width: 34px; height: 34px; object-fit: cover; border-radius: 4px; border: 1px solid #cbd5e1; display: none; }
+  button { padding: 7px 13px; border: none; border-radius: 6px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn-auto { background: #4f46e5; color: #fff; }
+  .btn-scan { background: #0f766e; color: #fff; }
+  .btn-save { background: #2563eb; color: #fff; }
+  .btn-update { background: #1f2937; color: #fff; }
+  .btn-print { background: #000000; color: #fff; }
+  .btn-export-json { background: #7c3aed; color: #fff; }
+  .btn-export-csv { background: #15803d; color: #fff; }
+  .btn-clear { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+  .btn-reset-old { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .btn-close-scan { background: #dc2626; color: #fff; margin-top: 6px; }
+  .btn-mini { padding: 3px 8px; font-size: 12px; border-radius: 4px; }
+  .btn-edit { background: #fef3c7; color: #92400e; }
+  .btn-del { background: #fee2e2; color: #b91c1c; }
+  .btn-load { background: #e0f2fe; color: #0369a1; }
+  #statusMsg { font-size: 12.5px; text-align: center; color: #0f766e; font-weight: 600; min-height: 20px; word-break: break-word; }
+  #scannerWrap { display: none; flex-direction: column; align-items: center; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; width: 100%; }
+  #reader { width: 100%; max-width: 320px; }
+  .sticker {
+    width: 38mm; height: 25mm; background: #ffffff; border: 0.35mm solid #000000; border-radius: 1.4mm;
+    display: flex; align-items: stretch; overflow: hidden; color: #000000; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); flex-shrink: 0;
+  }
+  .left {
+    width: 28%; background: #ffffff; color: #000000; border-right: 0.25mm solid #000000;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.7mm 0.4mm; flex-shrink: 0;
+  }
+  .logo-img { width: 85%; max-height: 55%; object-fit: contain; display: block; filter: grayscale(100%) contrast(1.8); }
+  .logo-fallback { display: none; font-family: Arial, Helvetica, sans-serif; font-size: 17pt; font-weight: 900; line-height: 1; color: #000000; }
+  .shop { font-size: 4.9pt; font-weight: 700; line-height: 1.08; margin-top: 0.7mm; text-align: center; white-space: nowrap; color: #000000; }
+  .right { flex: 1; min-width: 0; padding: 0.7mm 1.1mm 0.65mm 1.1mm; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; }
+  .product { font-size: 6pt; font-weight: 700; line-height: 1.06; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 0.2mm solid #000000; padding-bottom: 0.2mm; color: #000000; }
+  .price { background: transparent; color: #000000; text-align: center; font-size: 22pt; font-weight: 700; line-height: 0.94; letter-spacing: -0.5px; padding: 0.2mm 0; white-space: nowrap; }
+  .barcode-wrap { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 100%; }
+  #barcode { width: 100%; height: 5.2mm; display: block; }
+  .number { font-family: Arial, Helvetica, sans-serif; font-size: 5pt; font-weight: 700; letter-spacing: 0.5px; line-height: 1; margin-top: 0.15mm; text-align: center; color: #000000; }
+  .list-header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+  .list-title { font-size: 15px; font-weight: 700; color: #0f172a; }
+  .table-wrap { overflow-x: auto; max-height: 340px; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
+  th { background: #f8fafc; font-weight: 700; position: sticky; top: 0; }
+  .empty-row { text-align: center; color: #64748b; padding: 14px; }
+  @media print {
+    body { background: #ffffff; padding: 0; min-height: auto; gap: 0; }
+    .panel, .list-card { display: none !important; }
+    .sticker { box-shadow: none; border-radius: 1.2mm; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="panel">
+    <div class="row">
+      <input id="inProduct" type="text" value="স্মার্টফোন" placeholder="পণ্যের নাম">
+      <input id="inBuyPrice" type="text" value="৳ ১৫" placeholder="ক্রয় মূল্য">
+      <input id="inSellPrice" type="text" value="৳ ২০" placeholder="বিক্রয় মূল্য">
+      <input id="inCode" type="text" value="8901234567890" placeholder="বারকোড নম্বর" onkeydown="if(event.key==='Enter'){handleBarcodeLookup();}">
+      <button type="button" class="btn-auto" onclick="generateAutoBarcode()">অটো কোড</button>
+    </div>
+
+    <div class="row">
+      <label for="logoFile" class="file-label">লোগো সিলেক্ট</label>
+      <input id="logoFile" type="file" accept="image/*">
+      <label for="productPhotoFile" class="file-label">ছবি প্রিভিউ (সেভ হবে না)</label>
+      <input id="productPhotoFile" type="file" accept="image/*">
+      <div class="photo-preview-box">
+        <img id="photoPreview" alt="পণ্যের ছবি">
+        <span id="photoPreviewText">সেশন প্রিভিউ</span>
+        <button type="button" class="btn-mini btn-clear" onclick="clearCurrentPhoto()">বাদ</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <label class="field">প্রস্থ (mm): <input id="inWidth" type="number" value="38" min="20" max="150" step="1" oninput="updateLayout()"></label>
+      <label class="field">উচ্চতা (mm): <input id="inHeight" type="number" value="25" min="15" max="100" step="1" oninput="updateLayout()"></label>
+      <label class="field">নাম সাইজ: <input id="inProductRange" type="range" value="6" min="4" max="14" step="0.5" oninput="syncProductSize(this.value)"><input id="inProductSize" type="number" value="6" min="4" max="14" step="0.5" oninput="syncProductSize(this.value)"><span>pt</span></label>
+      <label class="field">দাম সাইজ: <input id="inPriceRange" type="range" value="22" min="10" max="40" step="0.5" oninput="syncPriceSize(this.value)"><input id="inPriceSize" type="number" value="22" min="10" max="40" step="0.5" oninput="syncPriceSize(this.value)"><span>pt</span></label>
+    </div>
+
+    <div id="scannerWrap">
+      <div id="reader"></div>
+      <button type="button" class="btn-close-scan" onclick="stopScanner()">স্ক্যানার বন্ধ করুন</button>
+    </div>
+
+    <div class="row">
+      <button type="button" class="btn-scan" onclick="startScanner()">স্ক্যান করুন</button>
+      <label for="scanImageFile" class="file-label">ছবি থেকে স্ক্যান</label>
+      <input id="scanImageFile" type="file" accept="image/*" capture="environment">
+      <button type="button" class="btn-save" id="saveBtn" onclick="saveProductToList()">লিস্টে সেভ করুন</button>
+      <button type="button" class="btn-clear" onclick="cancelEdit()">ক্লিয়ার</button>
+      <button type="button" class="btn-update" onclick="updateSticker()">আপডেট</button>
+      <button type="button" class="btn-print" onclick="window.print()">প্রিন্ট করুন</button>
+    </div>
+    <div id="statusMsg"></div>
+  </div>
+
+  <div class="sticker" id="stickerBox">
+    <div class="left">
+      <img id="outLogo" class="logo-img" src="logo.png" alt="S Logo" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';">
+      <div id="logoFallback" class="logo-fallback">S</div>
+      <div class="shop">সৌখিন শপস্</div>
+    </div>
+    <div class="right">
+      <div class="product" id="outProduct">স্মার্টফোন</div>
+      <div class="price" id="outPrice">৳ ২০</div>
+      <div class="barcode-wrap">
+        <svg id="barcode"></svg>
+        <div class="number" id="outCode">8901234567890</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-card">
+    <div class="list-header">
+      <div class="list-title">মালের লিস্ট (<span id="listCount">0</span> টি পণ্য)</div>
+      <div class="row">
+        <label for="importJsonFile" class="file-label">JSON ইমপোর্ট</label>
+        <input id="importJsonFile" type="file" accept="*/*">
+        <button type="button" class="btn-export-json" onclick="exportJSON()">JSON ডাউনলোড</button>
+        <label for="importCsvFile" class="file-label">CSV ইমপোর্ট</label>
+        <input id="importCsvFile" type="file" accept="*/*">
+        <button type="button" class="btn-export-csv" onclick="exportCSV()">CSV ডাউনলোড</button>
+        <button type="button" class="btn-reset-old" onclick="clearOldStorage()">পুরোনো ক্যাশ রিসেট</button>
+      </div>
+    </div>
+    <div class="search-bar">
+      <input id="searchInput" type="text" placeholder="পণ্যের নাম বা বারকোড দিয়ে খুঁজুন..." oninput="renderTable()">
+      <button type="button" class="btn-clear" onclick="clearSearch()">ক্লিয়ার</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>পণ্যের নাম</th><th>ক্রয় মূল্য</th><th>বিক্রয় মূল্য</th><th>বারকোড</th><th>অ্যাকশন</th></tr>
+        </thead>
+        <tbody id="productTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+  const STORAGE_KEY = 'soukhin_shops_products_lite_v1';
+  let productList = [];
+  let editingIndex = -1;
+  let sessionPhotoUrl = '';
+  let html5QrCode = null;
+  let isScanning = false;
+
+  function showStatus(msg, isError = false) {
+    const el = document.getElementById('statusMsg');
+    el.style.color = isError ? '#b91c1c' : '#0f766e';
+    el.textContent = msg;
+  }
+
+  function clearOldStorage() {
+    try {
+      localStorage.removeItem('soukhin_shops_products_v2');
+      localStorage.removeItem('soukhin_shops_products_v3');
+      showStatus('পুরোনো ভারী স্টোরেজ মুছে ফেলা হয়েছে।');
+    } catch (e) {
+      showStatus('পুরোনো ক্যাশ রিসেট করা যায়নি।', true);
+    }
+  }
+
+  function setPhotoPreview(url) {
+    if (sessionPhotoUrl && sessionPhotoUrl.startsWith('blob:')) URL.revokeObjectURL(sessionPhotoUrl);
+    sessionPhotoUrl = url || '';
+    const img = document.getElementById('photoPreview');
+    const txt = document.getElementById('photoPreviewText');
+    if (sessionPhotoUrl) {
+      img.src = sessionPhotoUrl; img.style.display = 'block'; txt.textContent = 'সেশন প্রিভিউ';
+    } else {
+      img.removeAttribute('src'); img.style.display = 'none'; txt.textContent = 'ছবি নেই';
+    }
+  }
+
+  function clearCurrentPhoto() {
+    document.getElementById('productPhotoFile').value = '';
+    setPhotoPreview('');
+  }
+
+  document.getElementById('productPhotoFile').addEventListener('change', function (e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setPhotoPreview(URL.createObjectURL(file));
+    showStatus('ছবি শুধু চলতি সেশনে দেখাবে (localStorage-এ সেভ হবে না)।');
+  });
+
+  function calcEAN13CheckDigit(twelveDigits) {
+    let sum = 0;
+    for (let i = 0; i < 12; i++) {
+      const digit = parseInt(twelveDigits[i], 10);
+      sum += (i % 2 === 0) ? digit : digit * 3;
+    }
+    return String((10 - (sum % 10)) % 10);
+  }
+
+  function generateAutoBarcode(shouldUpdate = true) {
+    const usedCodes = new Set(productList.map(p => String(p.code)));
+    let candidate = '';
+    let guard = 0;
+    do {
+      let body = '';
+      for (let i = 0; i < 9; i++) body += Math.floor(Math.random() * 10);
+      const base12 = '890' + body;
+      candidate = base12 + calcEAN13CheckDigit(base12);
+      guard++;
+    } while (usedCodes.has(candidate) && guard < 100);
+    document.getElementById('inCode').value = candidate;
+    if (shouldUpdate) { updateSticker(); showStatus('অটো বারকোড তৈরি হয়েছে: ' + candidate); }
+    return candidate;
+  }
+
+  function loadProducts() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const parsed = saved ? JSON.parse(saved) : [];
+      productList = Array.isArray(parsed)
+        ? parsed.map(p => ({
+            name: String(p.name || 'পণ্য'),
+            buyPrice: String(p.buyPrice || '৳ ০'),
+            sellPrice: String(p.sellPrice || p.price || '৳ ০'),
+            code: String(p.code || '')
+          }))
+        : [];
+    } catch (e) { productList = []; }
+    renderTable();
+  }
+
+  function persistProducts() {
+    renderTable();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(productList));
+      return true;
+    } catch (e) {
+      showStatus('স্টোরেজে সেভ করা যায়নি; JSON ডাউনলোড করে রাখুন।', true);
+      return false;
+    }
+  }
+
+  function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    renderTable();
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('productTableBody');
+    const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+    const filtered = productList
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => {
+        if (!query) return true;
+        return String(item.name || '').toLowerCase().includes(query) ||
+               String(item.code || '').toLowerCase().includes(query);
+      });
+
+    document.getElementById('listCount').textContent = query
+      ? `${filtered.length}/${productList.length}`
+      : `${productList.length}`;
+
+    if (productList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-row">এখনও কোনো পণ্য সেভ করা হয়নি।</td></tr>';
+      return;
+    }
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-row">সার্চের সাথে মিলিয়ে কোনো পণ্য পাওয়া যায়নি।</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(({ item, idx }) => `
+      <tr>
+        <td>${escapeHtml(item.name)}</td>
+        <td>${escapeHtml(item.buyPrice || '৳ ০')}</td>
+        <td>${escapeHtml(item.sellPrice || '৳ ০')}</td>
+        <td>${escapeHtml(item.code)}</td>
+        <td>
+          <button type="button" class="btn-mini btn-load" onclick="loadToSticker(${idx})">লোড</button>
+          <button type="button" class="btn-mini btn-edit" onclick="editProduct(${idx})">এডিট</button>
+          <button type="button" class="btn-mini btn-del" onclick="deleteProduct(${idx})">মুছুন</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function updateSaveButtonLabel() {
+    document.getElementById('saveBtn').textContent = editingIndex >= 0 ? 'এডিট সেভ করুন' : 'লিস্টে সেভ করুন';
+  }
+
+  function saveProductToList() {
+    const name = document.getElementById('inProduct').value.trim();
+    const buyPrice = document.getElementById('inBuyPrice').value.trim() || '৳ ০';
+    const sellPrice = document.getElementById('inSellPrice').value.trim() || '৳ ০';
+    let code = document.getElementById('inCode').value.trim();
+    if (!name) { showStatus('পণ্যের নাম দিন।', true); return; }
+    if (!code) { code = generateAutoBarcode(false); document.getElementById('inCode').value = code; }
+    const record = { name, buyPrice, sellPrice, code };
+    if (editingIndex >= 0 && editingIndex < productList.length) {
+      productList[editingIndex] = record; editingIndex = -1; updateSaveButtonLabel();
+      if (persistProducts()) showStatus('পণ্যটি এডিট করে সেভ হয়েছে।');
+    } else {
+      const existingIdx = productList.findIndex(p => String(p.code) === code);
+      if (existingIdx >= 0) { productList[existingIdx] = record; if (persistProducts()) showStatus('একই বারকোডের পণ্য আপডেট হয়েছে।'); }
+      else { productList.unshift(record); if (persistProducts()) showStatus('পণ্যটি লিস্টে সেভ হয়েছে।'); }
+    }
+    updateSticker();
+  }
+
+  function editProduct(idx) {
+    const item = productList[idx]; if (!item) return;
+    editingIndex = idx; updateSaveButtonLabel();
+    document.getElementById('inProduct').value = item.name;
+    document.getElementById('inBuyPrice').value = item.buyPrice || '৳ ০';
+    document.getElementById('inSellPrice').value = item.sellPrice || '৳ ০';
+    document.getElementById('inCode').value = item.code;
+    updateSticker(); showStatus(`এডিট মোড: ${item.name}`); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function cancelEdit() { editingIndex = -1; updateSaveButtonLabel(); clearCurrentPhoto(); showStatus('এডিট মোড বাতিল করা হয়েছে।'); }
+
+  function loadToSticker(idx) {
+    const item = productList[idx]; if (!item) return;
+    editingIndex = -1; updateSaveButtonLabel();
+    document.getElementById('inProduct').value = item.name;
+    document.getElementById('inBuyPrice').value = item.buyPrice || '৳ ০';
+    document.getElementById('inSellPrice').value = item.sellPrice || '৳ ০';
+    document.getElementById('inCode').value = item.code;
+    updateSticker(); showStatus('স্টিকারে লোড হয়েছে।');
+  }
+
+  function deleteProduct(idx) {
+    if (editingIndex === idx) { editingIndex = -1; updateSaveButtonLabel(); }
+    productList.splice(idx, 1); persistProducts(); showStatus('পণ্যটি মুছে ফেলা হয়েছে।');
+  }
+
+  function handleBarcodeLookup(scannedCode) {
+    const code = (scannedCode || document.getElementById('inCode').value).trim();
+    document.getElementById('inCode').value = code;
+    const foundIdx = productList.findIndex(p => String(p.code) === code);
+    if (foundIdx >= 0) {
+      const found = productList[foundIdx]; editingIndex = foundIdx; updateSaveButtonLabel();
+      document.getElementById('inProduct').value = found.name;
+      document.getElementById('inBuyPrice').value = found.buyPrice || '৳ ০';
+      document.getElementById('inSellPrice').value = found.sellPrice || '৳ ০';
+      showStatus(`লিস্ট থেকে পাওয়া গেছে: ${found.name}`);
+    } else {
+      editingIndex = -1; updateSaveButtonLabel(); showStatus('নতুন বারকোড স্ক্যান হয়েছে।');
+    }
+    updateSticker();
+  }
+
+  function mergeImportedItems(items, sourceLabel) {
+    let added = 0;
+    items.forEach(item => {
+      if (!item || typeof item !== 'object') return;
+      const name = String(item.name ?? item.product ?? item['পণ্যের নাম'] ?? '').trim();
+      const code = String(item.code ?? item.barcode ?? item['বারকোড'] ?? '').trim();
+      const buyPrice = String(item.buyPrice ?? item.buy_price ?? item['ক্রয় মূল্য'] ?? '৳ ০').trim() || '৳ ০';
+      const sellPrice = String(item.sellPrice ?? item.sell_price ?? item.price ?? item['বিক্রয় মূল্য'] ?? item['দাম'] ?? '৳ ০').trim() || '৳ ০';
+      if (!name && !code) return;
+      const finalCode = code || generateAutoBarcode(false);
+      const record = { name: name || 'পণ্য', buyPrice, sellPrice, code: finalCode };
+      const existingIdx = productList.findIndex(p => String(p.code) === finalCode);
+      if (existingIdx >= 0) productList[existingIdx] = record; else productList.push(record);
+      added++;
+    });
+    if (added === 0) { showStatus(`${sourceLabel} ফাইলে কোনো বৈধ পণ্য পাওয়া যায়নি।`, true); return; }
+    if (persistProducts()) showStatus(`${sourceLabel} থেকে ${added} টি পণ্য ইমপোর্ট হয়েছে।`);
+  }
+
+  function exportJSON() {
+    if (productList.length === 0) { showStatus('এক্সপোর্ট করার মতো কোনো পণ্য নেই।', true); return; }
+    const blob = new Blob([JSON.stringify({ shop: 'সৌখিন শপস্', exportedAt: new Date().toISOString(), products: productList }, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `soukhin_shops_products_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    showStatus('JSON ফাইল ডাউনলোড হয়েছে।');
+  }
+
+  document.getElementById('importJsonFile').addEventListener('change', function (e) {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      try {
+        const parsed = JSON.parse(String(ev.target.result || '').replace(/^\uFEFF/, '').trim());
+        const items = Array.isArray(parsed) ? parsed : (parsed.products || parsed.items || parsed.data || []);
+        if (!Array.isArray(items)) { showStatus('JSON-এ products অ্যারে পাওয়া যায়নি।', true); return; }
+        mergeImportedItems(items, 'JSON');
+      } catch (err) { showStatus('JSON পার্স করা যায়নি: ' + err.message, true); }
+      e.target.value = '';
+    };
+    reader.readAsText(file, 'UTF-8');
+  });
+
+  function exportCSV() {
+    if (productList.length === 0) { showStatus('এক্সপোর্ট করার মতো কোনো পণ্য নেই।', true); return; }
+    const esc = val => `"${String(val || '').replace(/"/g, '""')}"`;
+    const rows = [['পণ্যের নাম', 'ক্রয় মূল্য', 'বিক্রয় মূল্য', 'বারকোড'].join(','), ...productList.map(p => [esc(p.name), esc(p.buyPrice), esc(p.sellPrice), esc(p.code)].join(','))];
+    const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'soukhin_shops_products.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    showStatus('CSV ফাইল ডাউনলোড হয়েছে।');
+  }
+
+  function detectDelimiter(line) { return line.includes('\t') ? '\t' : (line.includes(';') && !line.includes(',')) ? ';' : ','; }
+  function parseCSVLine(line, delimiter) {
+    const res = []; let cur = ''; let q = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"' && q && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') q = !q;
+      else if (ch === delimiter && !q) { res.push(cur.trim()); cur = ''; }
+      else cur += ch;
+    }
+    res.push(cur.trim()); return res;
+  }
+
+  document.getElementById('importCsvFile').addEventListener('change', function (e) {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      const lines = String(ev.target.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim() !== '');
+      if (!lines.length) { showStatus('CSV ফাইল খালি।', true); e.target.value = ''; return; }
+      const d = detectDelimiter(lines[0]); const items = [];
+      lines.forEach((line, idx) => {
+        const cols = parseCSVLine(line, d); if (cols.length < 2) return;
+        if (idx === 0 && (cols.includes('বারকোড') || cols.includes('barcode') || cols.includes('পণ্যের নাম'))) return;
+        if (cols.length >= 4) items.push({ name: cols[0], buyPrice: cols[1], sellPrice: cols[2], code: cols[3] });
+        else items.push({ name: cols[0], sellPrice: cols[1], code: cols[2] });
+      });
+      mergeImportedItems(items, 'CSV'); e.target.value = '';
+    };
+    reader.readAsText(file, 'UTF-8');
+  });
+
+  function startScanner() {
+    if (isScanning) return;
+    if (window.location.protocol === 'file:') {
+      alert('file:// মোডে ক্যামেরা প্রায়ই আটকায়। HTTPS লিংকে খুলুন অথবা "ছবি থেকে স্ক্যান" ব্যবহার করুন।');
+    }
+    if (typeof Html5Qrcode === 'undefined') { alert('স্ক্যানার লাইব্রেরি লোড হয়নি।'); return; }
+    const wrap = document.getElementById('scannerWrap'); wrap.style.display = 'flex';
+    html5QrCode = new Html5Qrcode("reader");
+    html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 240, height: 120 } },
+      (decodedText) => { handleBarcodeLookup(decodedText.trim()); stopScanner(); }, () => {}
+    ).then(() => { isScanning = true; }).catch((err) => {
+      const msg = String(err || '');
+      if (msg.includes('NotReadableError')) {
+        alert('ক্যামেরা অন্য অ্যাপ বা ট্যাবে ব্যস্ত/লক হয়ে আছে। অন্য অ্যাপ বন্ধ করুন বা "ছবি থেকে স্ক্যান" চাপুন।');
+      } else {
+        alert('ক্যামেরা চালু করা যায়নি: ' + msg);
+      }
+      stopScanner();
+    });
+  }
+
+  function stopScanner() {
+    const wrap = document.getElementById('scannerWrap');
+    if (html5QrCode && isScanning) {
+      html5QrCode.stop().then(() => { html5QrCode.clear(); isScanning = false; wrap.style.display = 'none'; })
+        .catch(() => { isScanning = false; wrap.style.display = 'none'; });
+    } else { wrap.style.display = 'none'; }
+  }
+
+  document.getElementById('scanImageFile').addEventListener('change', function (e) {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    if (typeof Html5Qrcode === 'undefined') { showStatus('স্ক্যানার লাইব্রেরি লোড হয়নি।', true); return; }
+    const tempScanner = new Html5Qrcode("reader");
+    tempScanner.scanFile(file, true)
+      .then(decodedText => { handleBarcodeLookup(decodedText.trim()); tempScanner.clear(); })
+      .catch(() => { showStatus('ছবি থেকে বারকোড পড়া যায়নি; পরিষ্কার ছবি নিন।', true); tempScanner.clear(); });
+    e.target.value = '';
+  });
+
+  function syncProductSize(val) { const s = parseFloat(val) || 6; document.getElementById('inProductRange').value = s; document.getElementById('inProductSize').value = s; document.getElementById('outProduct').style.fontSize = s + 'pt'; }
+  function syncPriceSize(val) { const s = parseFloat(val) || 22; document.getElementById('inPriceRange').value = s; document.getElementById('inPriceSize').value = s; document.getElementById('outPrice').style.fontSize = s + 'pt'; }
+  function updateLayout() {
+    const w = Math.max(20, parseFloat(document.getElementById('inWidth').value) || 38);
+    const h = Math.max(15, parseFloat(document.getElementById('inHeight').value) || 25);
+    const sticker = document.getElementById('stickerBox'); sticker.style.width = w + 'mm'; sticker.style.height = h + 'mm';
+    document.getElementById('dynamicPageStyle').textContent = `@page { size: ${w}mm ${h}mm; margin: 0; }`;
+  }
+
+  document.getElementById('logoFile').addEventListener('change', function (e) {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      document.getElementById('logoFallback').style.display = 'none';
+      const logoEl = document.getElementById('outLogo'); logoEl.style.display = 'block'; logoEl.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function updateSticker() {
+    const product = document.getElementById('inProduct').value.trim() || 'পণ্য';
+    const sellPrice = document.getElementById('inSellPrice').value.trim() || '৳ ০';
+    const code = document.getElementById('inCode').value.trim() || '8901234567890';
+    document.getElementById('outProduct').textContent = product;
+    document.getElementById('outPrice').textContent = sellPrice;
+    document.getElementById('outCode').textContent = code;
+    updateLayout(); syncProductSize(document.getElementById('inProductSize').value); syncPriceSize(document.getElementById('inPriceSize').value);
+    if (typeof JsBarcode === 'function') {
+      JsBarcode("#barcode", code, { format: "CODE128", displayValue: false, margin: 4, width: 1.5, height: 24, lineColor: "#000000", background: "#ffffff" });
+    }
+  }
+
+  window.addEventListener('beforeunload', () => { stopScanner(); if (sessionPhotoUrl && sessionPhotoUrl.startsWith('blob:')) URL.revokeObjectURL(sessionPhotoUrl); });
+  loadProducts(); updateSticker();
+</script>
+</body>
+</html>
